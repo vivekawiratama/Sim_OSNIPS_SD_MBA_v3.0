@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi OSN IPS v3.0 – Bahni</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh}
+.header{background:linear-gradient(135deg,#7c3aed,#1a56db);color:white;padding:18px 20px;text-align:center}
+.header h1{font-size:20px;font-weight:700}
+.header p{font-size:12px;opacity:.85;margin-top:3px}
+.badge-v{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700;margin-top:6px}
+
+#menuScreen{padding:20px}
+.menu-title{font-size:16px;font-weight:700;color:#111827;margin-bottom:4px}
+.menu-sub{font-size:13px;color:#6b7280;margin-bottom:16px}
+.paket-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.paket-card{background:white;border-radius:12px;padding:16px;text-align:center;cursor:pointer;border:2px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:all .2s}
+.paket-card:hover{border-color:#7c3aed;transform:translateY(-2px)}
+.paket-card .icon{font-size:36px;margin-bottom:8px}
+.paket-card .ptitle{font-size:14px;font-weight:700}
+.paket-card .psub{font-size:11px;color:#6b7280;margin-top:4px;line-height:1.4}
+.paket-card .pinfo{font-size:12px;color:#0e9f6e;font-weight:600;margin-top:6px}
+.best-score{font-size:11px;color:#f59e0b;font-weight:600;margin-top:4px}
+.legend-bar{background:white;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:12px;color:#6b7280;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+
+#rulesScreen{display:none;padding:20px}
+.rules-card{background:white;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.rules-card h2{font-size:18px;font-weight:700;color:#111827;margin-bottom:16px}
+.rule-item{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;font-size:14px;color:#374151;line-height:1.5}
+.rule-icon{font-size:20px;min-width:28px}
+.btn-start{width:100%;margin-top:20px;padding:14px;background:linear-gradient(135deg,#7c3aed,#1a56db);color:white;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
+
+#examScreen{display:none}
+.exam-topbar{background:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 6px rgba(0,0,0,.1);position:sticky;top:0;z-index:10}
+.exam-title{font-size:14px;font-weight:700;color:#111827}
+.countdown{font-size:15px;font-weight:700;padding:6px 14px;border-radius:8px;background:#fef3c7;color:#92400e}
+.countdown.warn{background:#fee2e2;color:#991b1b;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.progress-wrap{height:4px;background:#e5e7eb}
+.progress-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#1a56db);transition:width .3s}
+.exam-body{padding:12px 16px}
+.q-nav{display:flex;flex-wrap:wrap;gap:5px;background:white;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.q-nav-btn{width:30px;height:30px;border-radius:6px;border:1.5px solid #e5e7eb;background:white;font-size:11px;font-weight:600;color:#6b7280;cursor:pointer;transition:all .15s}
+.q-nav-btn.answered{background:#7c3aed;color:white;border-color:#7c3aed}
+.q-nav-btn.current{border-color:#f59e0b;color:#92400e;font-weight:800}
+.q-card{background:white;border-radius:12px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.q-num{font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px}
+.q-level{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px}
+.level-sd{background:#e0f2fe;color:#0369a1}
+.level-smp{background:#fce7f3;color:#9d174d}
+.q-text{font-size:15px;color:#111827;margin-top:8px;line-height:1.55;font-weight:500}
+.options{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.opt{padding:12px 14px;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;font-size:14px;color:#374151;transition:all .15s;display:flex;align-items:flex-start;gap:10px}
+.opt:hover{border-color:#7c3aed;background:#f5f3ff}
+.opt.selected{border-color:#7c3aed;background:#f5f3ff}
+.opt .ol{font-weight:700;color:#7c3aed;min-width:20px}
+.exam-footer{padding:12px 16px;display:flex;gap:10px}
+.btn{padding:12px 20px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-sec{background:#f3f4f6;color:#374151;flex:0 0 auto}
+.btn-sec:hover{background:#e5e7eb}
+.btn-pri{background:#7c3aed;color:white;flex:1}
+.btn-pri:hover{background:#6d28d9}
+.btn-submit{background:linear-gradient(135deg,#0e9f6e,#7c3aed);color:white;flex:1;font-size:15px}
+.answered-count{font-size:13px;color:#6b7280;padding:8px 16px;text-align:center}
+.answered-count span{font-weight:700;color:#7c3aed}
+
+#resultScreen{display:none;padding:20px}
+.result-card{background:white;border-radius:16px;padding:28px 20px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.1);margin-bottom:16px}
+.result-emoji{font-size:56px}
+.result-score{font-size:60px;font-weight:800;color:#7c3aed;margin:8px 0 4px}
+.result-label{font-size:14px;color:#6b7280}
+.result-grade{font-size:20px;font-weight:700;display:inline-block;padding:8px 20px;border-radius:99px;margin:10px 0}
+.grade-a{background:#f0fdf4;color:#166534}
+.grade-b{background:#f5f3ff;color:#5b21b6}
+.grade-c{background:#fffbeb;color:#92400e}
+.grade-d{background:#fef2f2;color:#991b1b}
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.stat-box{background:#f9fafb;border-radius:8px;padding:10px;text-align:center}
+.stat-val{font-size:20px;font-weight:700}
+.stat-lbl{font-size:11px;color:#6b7280;margin-top:2px}
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.topic-breakdown{margin-top:16px;text-align:left}
+.topic-breakdown h3{font-size:14px;font-weight:700;color:#111827;margin-bottom:8px}
+.topic-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}
+.topic-name{min-width:150px;color:#374151}
+.topic-bar-wrap{flex:1;height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+.topic-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#1a56db)}
+.topic-pct{min-width:36px;text-align:right;font-weight:700;color:#7c3aed;font-size:12px}
+.review-section{margin-top:4px}
+.review-header{font-size:16px;font-weight:700;color:#111827;margin-bottom:12px}
+.review-item{background:white;border-radius:10px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.review-item.right{border-left:3px solid #0e9f6e}
+.review-item.wrong{border-left:3px solid #ef4444}
+.review-item.skip{border-left:3px solid #d1d5db}
+.rbadge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;display:inline-block;margin-bottom:6px}
+.rb-right{background:#f0fdf4;color:#166534}
+.rb-wrong{background:#fef2f2;color:#991b1b}
+.rb-skip{background:#f3f4f6;color:#6b7280}
+.rq{font-size:14px;font-weight:600;color:#111827;margin-bottom:6px;line-height:1.4}
+.ryou{font-size:13px;color:#991b1b;margin-bottom:3px}
+.rans{font-size:13px;color:#166534;margin-bottom:6px}
+.rexpl{font-size:13px;color:#374151;background:#f9fafb;padding:8px 10px;border-radius:6px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏆 Simulasi OSN IPS</h1>
+  <p>Bahni — SD Kelas 5 | Persiapan OSN IPS 2025</p>
+  <span class="badge-v">v3.0 — 60 Soal · 50 Menit · 50% SD + 50% SMP</span>
+</div>
+
+<div id="menuScreen">
+  <div style="margin-top:16px">
+    <p class="menu-title">Pilih Paket Simulasi</p>
+    <p class="menu-sub">2 paket dengan 120 soal unik — tidak ada soal yang berulang antar paket!</p>
+    <div class="paket-grid" id="paketGrid"></div>
+    <div class="legend-bar">
+      <span style="background:#e0f2fe;color:#0369a1;font-weight:700;padding:2px 7px;border-radius:99px;font-size:10px">SD</span> Materi SD &nbsp;·&nbsp;
+      <span style="background:#fce7f3;color:#9d174d;font-weight:700;padding:2px 7px;border-radius:99px;font-size:10px">SMP</span> Materi SMP (tantangan ekstra) &nbsp;·&nbsp; Proporsi: 50% SD / 50% SMP
+    </div>
+  </div>
+</div>
+
+<div id="rulesScreen">
+  <div class="rules-card">
+    <h2 id="rulesTitle">📋 Simulasi</h2>
+    <div class="rule-item"><span class="rule-icon">📝</span><span>60 soal pilihan ganda — semua topik campur, soal unik tiap paket</span></div>
+    <div class="rule-item"><span class="rule-icon">⏱️</span><span>Waktu: <strong>50 menit</strong> (OSN asli 60 menit — sengaja lebih ketat!)</span></div>
+    <div class="rule-item"><span class="rule-icon">🔒</span><span>Jawaban <strong>tidak terlihat</strong> sampai submit — kerjakan semua dulu!</span></div>
+    <div class="rule-item"><span class="rule-icon">🎯</span><span>50% soal berlabel <span style="background:#fce7f3;color:#9d174d;font-weight:700;padding:1px 6px;border-radius:99px;font-size:12px">SMP</span> — lebih menantang, tapi pasti bisa Bahni!</span></div>
+    <div class="rule-item"><span class="rule-icon">💡</span><span>Boleh <strong>lompat-lompat soal</strong> dan ubah jawaban sebelum submit</span></div>
+    <div class="rule-item"><span class="rule-icon">🏆</span><span>Target OSN: <strong>di atas 75%</strong>. Kalau di sini bisa 70%+, OSN pasti bisa!</span></div>
+    <button class="btn-start" onclick="startExam()">🚀 Mulai Simulasi!</button>
+    <button class="btn" style="width:100%;margin-top:10px;background:#f3f4f6;color:#374151" onclick="backToMenu()">← Kembali</button>
+  </div>
+</div>
+
+<div id="examScreen">
+  <div class="exam-topbar">
+    <div class="exam-title" id="examTitle">Simulasi</div>
+    <div class="countdown" id="countdown">50:00</div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="examProgress" style="width:0%"></div></div>
+  <div class="exam-body">
+    <div class="q-nav" id="qNav"></div>
+    <div class="q-card" id="qCard"></div>
+  </div>
+  <div class="answered-count" id="answeredCount"></div>
+  <div class="exam-footer">
+    <button class="btn btn-sec" id="btnPrev" onclick="prevQ()">← Prev</button>
+    <button class="btn btn-pri" id="btnNext" onclick="nextQ()">Next →</button>
+    <button class="btn btn-submit" id="btnSubmit" style="display:none" onclick="confirmSubmit()">✓ Submit</button>
+  </div>
+</div>
+
+<div id="resultScreen">
+  <div class="result-card">
+    <div class="result-emoji" id="rEmoji">🏆</div>
+    <div class="result-score" id="rScore">0%</div>
+    <div class="result-label" id="rLabel">0 dari 60 benar</div>
+    <div class="result-grade" id="rGrade">Bagus!</div>
+    <div class="result-detail" id="rDetail" style="font-size:13px;color:#374151;margin-top:6px"></div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-val" id="rBenar" style="color:#0e9f6e">0</div><div class="stat-lbl">✓ Benar</div></div>
+      <div class="stat-box"><div class="stat-val" id="rSalah" style="color:#ef4444">0</div><div class="stat-lbl">✗ Salah</div></div>
+      <div class="stat-box"><div class="stat-val" id="rKosong" style="color:#9ca3af">0</div><div class="stat-lbl">− Kosong</div></div>
+    </div>
+    <div id="topicBreakdown"></div>
+    <div class="result-actions">
+      <button class="btn" style="background:#f3f4f6;color:#374151" onclick="toggleReview()">📋 Pembahasan</button>
+      <button class="btn btn-pri" onclick="backToMenu()">🏠 Menu</button>
+    </div>
+  </div>
+  <div class="review-section" id="reviewSection" style="display:none">
+    <p class="review-header">📋 Pembahasan Lengkap</p>
+    <div id="reviewItems"></div>
+    <button class="btn btn-pri" style="width:100%;margin-top:8px" onclick="backToMenu()">🏠 Kembali ke Menu</button>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// PAKET A — 30 soal SD + 30 soal SMP (soal #1–60, unik)
+// ================================================================
+const PAKET_A = [
+// --- SD GEOGRAFI (8) ---
+{l:"SD",t:"Geografi",q:"Letak Indonesia yang diapit dua samudra menyebabkan Indonesia memiliki iklim ...",o:["Dingin sepanjang tahun","Tropis dengan curah hujan tinggi","Gurun yang kering","Subtropis dengan empat musim"],a:1,e:"Indonesia terletak di khatulistiwa dan diapit Samudra Hindia–Pasifik. Penguapan air laut yang tinggi menyebabkan curah hujan besar dan suhu hangat sepanjang tahun — ciri khas iklim tropis."},
+{l:"SD",t:"Geografi",q:"Desa A terletak di dekat sungai besar dan memiliki tanah subur. Mayoritas penduduknya bekerja sebagai petani. Jika sungai itu tercemar limbah, kemungkinan besar yang akan terjadi adalah ...",o:["Bertambahnya profesi nelayan","Produksi pertanian menurun","Meningkatnya hasil panen","Sungai menjadi tempat wisata"],a:1,e:"Tanah subur di sekitar sungai bergantung pada sedimen dan air sungai yang bersih. Pencemaran limbah merusak kualitas air irigasi sehingga pertanian terganggu dan produksi menurun."},
+{l:"SD",t:"Geografi",q:"Salah satu dampak eksploitasi hutan secara berlebihan adalah ...",o:["Meningkatnya pendapatan negara jangka panjang","Bertambahnya lapangan kerja permanen","Rusaknya habitat flora dan fauna","Menurunnya risiko bencana alam"],a:2,e:"Penebangan hutan berlebihan merusak ekosistem, menghilangkan habitat satwa liar, memicu banjir dan longsor, serta mengancam keanekaragaman hayati yang tidak bisa dipulihkan dalam waktu singkat."},
+{l:"SD",t:"Geografi",q:"Di kota X, banyak rumah bergaya modern menggantikan rumah adat. Hal ini menunjukkan ...",o:["Budaya lokal bertambah kuat","Adat istiadat makin dihargai","Terjadi perubahan sosial dan budaya","Globalisasi tidak berpengaruh"],a:2,e:"Pergantian rumah adat oleh rumah modern adalah bukti perubahan sosial-budaya akibat modernisasi. Ini menunjukkan masuknya pengaruh luar mengubah pola pemukiman dan gaya hidup masyarakat."},
+{l:"SD",t:"Geografi",q:"Tanaman khas endemik seperti bunga Rafflesia arnoldii hanya ditemukan di ...",o:["Papua","Kalimantan","Sumatra","Sulawesi"],a:2,e:"Rafflesia arnoldii adalah bunga terbesar di dunia dan merupakan endemik Sumatra (terutama Bengkulu). Endemik artinya hanya ada di satu wilayah tertentu dan tidak ditemukan di tempat lain."},
+{l:"SD",t:"Geografi",q:"Gunung meletus merupakan gejala alam yang dapat ...",o:["Meningkatkan suhu dunia secara permanen","Menyuburkan tanah di sekitarnya melalui abu vulkanik","Mengubah letak benua","Menurunkan kadar air tanah secara total"],a:1,e:"Abu vulkanik mengandung mineral seperti fosfor, kalium, dan kalsium yang sangat bermanfaat bagi kesuburan tanah. Itulah mengapa daerah di sekitar gunung berapi umumnya sangat subur untuk pertanian."},
+{l:"SD",t:"Geografi",q:"Penduduk di sekitar pantai lebih banyak bekerja sebagai nelayan karena ...",o:["Suka air","Banyak turis","Mudah mendapatkan hasil laut","Tidak bisa bertani"],a:2,e:"Faktor geografis sangat menentukan mata pencaharian. Penduduk pesisir memanfaatkan potensi laut di sekitarnya: ikan, udang, rumput laut. Ini adalah contoh hubungan antara manusia dan lingkungan alam."},
+{l:"SD",t:"Geografi",q:"Perubahan wilayah dari hutan menjadi perkebunan kelapa sawit dapat menyebabkan ...",o:["Bertambahnya keanekaragaman hayati","Meningkatnya populasi satwa","Berkurangnya habitat hewan liar","Stabilnya suhu udara"],a:2,e:"Konversi hutan ke perkebunan monokultur (satu jenis tanaman) menghilangkan keanekaragaman hayati hutan, merusak habitat satwa liar, dan menyebabkan fragmentasi ekosistem."},
+
+// --- SD SOSIAL (6) ---
+{l:"SD",t:"Sosial Budaya",q:"Seorang siswa yang aktif dalam kegiatan gotong royong menunjukkan ...",o:["Tidak peduli terhadap lingkungan sekitar","Peran sosial yang baik dan tanggung jawab terhadap komunitas","Hanya ingin terlihat baik oleh guru","Malas melakukan pekerjaan sendiri"],a:1,e:"Gotong royong mencerminkan kesadaran sosial dan tanggung jawab terhadap komunitas. Ini adalah nilai luhur budaya Indonesia yang sudah ada sejak zaman nenek moyang."},
+{l:"SD",t:"Sosial Budaya",q:"Upacara adat yang berbeda-beda di setiap daerah menunjukkan bahwa Indonesia ...",o:["Sulit mencapai kemajuan","Memiliki potensi konflik tinggi","Tidak memiliki budaya nasional","Kaya akan tradisi dan budaya"],a:3,e:"Keanekaragaman upacara adat dari Sabang sampai Merauke mencerminkan kekayaan budaya Indonesia. Perbedaan ini adalah kebanggaan dan kekuatan bangsa, bukan sumber perpecahan."},
+{l:"SD",t:"Sosial Budaya",q:"Salah satu peran lembaga sosial dalam masyarakat adalah ...",o:["Meningkatkan pendapatan nasional","Menjamin keamanan militer","Mengatur dan menjaga keteraturan sosial","Menghapuskan semua tradisi"],a:2,e:"Lembaga sosial (keluarga, sekolah, agama, pemerintah) berfungsi mengatur perilaku anggota masyarakat agar kehidupan berjalan tertib, teratur, dan harmonis sesuai nilai-nilai yang disepakati."},
+{l:"SD",t:"Sosial Budaya",q:"Contoh proses sosial asosiatif yang terjadi di sekolah adalah ...",o:["Tawuran antar pelajar","Kompetisi berlebihan","Kerja sama dalam kelompok belajar","Diskriminasi berdasarkan nilai"],a:2,e:"Proses sosial asosiatif = yang mengarah pada persatuan dan kerja sama (kerja sama, akomodasi, asimilasi). Proses disosiatif = yang mengarah pada perpecahan (konflik, persaingan tidak sehat, kontravensi)."},
+{l:"SD",t:"Sosial Budaya",q:"Salah satu contoh keragaman sosial budaya di Indonesia adalah ...",o:["Semua daerah memakai pakaian yang sama","Perbedaan makanan khas setiap daerah","Penggunaan satu bahasa daerah saja","Semua suku memeluk agama yang sama"],a:1,e:"Indonesia memiliki lebih dari 300 suku bangsa dengan makanan khas masing-masing: rendang (Minang), papeda (Papua), pempek (Palembang), dll. Keragaman kuliner adalah cerminan keragaman budaya."},
+{l:"SD",t:"Sosial Budaya",q:"Perbedaan kebiasaan makan antara masyarakat pesisir dan pegunungan disebabkan oleh ...",o:["Perbedaan usia dan status sosial","Letak geografis dan sumber daya alam sekitar","Perbedaan jumlah penduduk","Tingginya angka migrasi"],a:1,e:"Masyarakat pesisir mengonsumsi lebih banyak ikan dan hasil laut; masyarakat pegunungan lebih banyak sayuran dan umbi. Pola makan sangat dipengaruhi oleh apa yang tersedia di lingkungan sekitar."},
+
+// --- SD EKONOMI (9) ---
+{l:"SD",t:"Ekonomi",q:"Dalam kegiatan ekspor hasil pertanian ke luar negeri, yang harus diperhatikan adalah ...",o:["Membeli dari luar negeri lebih dulu","Menyesuaikan standar mutu internasional","Menjual produk secara bebas tanpa aturan","Menurunkan kualitas agar lebih murah"],a:1,e:"Produk ekspor harus memenuhi standar mutu internasional (seperti sertifikasi halal, organik, atau ISO) agar diterima di pasar global. Kualitas adalah syarat utama daya saing produk ekspor."},
+{l:"SD",t:"Ekonomi",q:"Ketika harga cabai naik drastis karena gagal panen, masyarakat tetap membelinya meskipun mahal. Hal ini menunjukkan bahwa cabai memiliki ...",o:["Nilai estetika","Nilai historis","Nilai guna tinggi","Nilai tukar rendah"],a:2,e:"Nilai guna tinggi artinya barang tersebut sangat dibutuhkan sehingga orang tetap membelinya meski harganya mahal. Cabai sulit digantikan produk lain dalam masakan Indonesia, menunjukkan nilai gunanya sangat tinggi."},
+{l:"SD",t:"Ekonomi",q:"Salah satu kegiatan ekonomi negara ASEAN yang berperan dalam ekonomi global adalah ...",o:["Produksi barang lokal untuk konsumsi sendiri","Ekspor komoditas unggulan ke negara lain","Impor barang dari negara maju","Menyimpan cadangan devisa"],a:1,e:"Negara-negara ASEAN (Indonesia, Thailand, Vietnam, Malaysia dll.) dikenal sebagai eksportir komoditas unggulan: kelapa sawit, karet, tekstil, elektronik. Ini menjadikan ASEAN kekuatan ekonomi penting di dunia."},
+{l:"SD",t:"Ekonomi",q:"Pelaku ekonomi yang berperan sebagai produsen adalah ...",o:["Konsumen yang membeli barang","Pemerintah yang mengatur kebijakan","Perusahaan yang memproduksi barang","Masyarakat yang menggunakan barang"],a:2,e:"Produsen adalah pihak yang menghasilkan/memproduksi barang atau jasa untuk memenuhi kebutuhan konsumen. Contoh: pabrik tekstil, petani, restoran, bengkel."},
+{l:"SD",t:"Ekonomi",q:"Kegiatan ekspor dapat meningkatkan ...",o:["Pengeluaran negara","Devisa negara","Impor barang","Konsumsi dalam negeri"],a:1,e:"Ekspor menghasilkan pembayaran dalam mata uang asing (devisa). Semakin besar nilai ekspor, semakin besar cadangan devisa negara yang bisa digunakan untuk membiayai impor dan pembangunan."},
+{l:"SD",t:"Ekonomi",q:"Masalah ekonomi utama yang dihadapi masyarakat adalah ...",o:["Kelebihan sumber daya alam","Keterbatasan kebutuhan manusia","Keterbatasan sumber daya untuk memenuhi kebutuhan","Kelebihan produksi barang"],a:2,e:"Masalah inti ekonomi: kebutuhan manusia tidak terbatas sementara sumber daya (alam, tenaga, modal, waktu) terbatas. Inilah yang memaksa manusia membuat pilihan dan skala prioritas."},
+{l:"SD",t:"Ekonomi",q:"Pembangunan ekonomi berkelanjutan bertujuan untuk ...",o:["Meningkatkan produksi tanpa memperhatikan lingkungan","Memenuhi kebutuhan saat ini tanpa mengorbankan generasi mendatang","Mengurangi penggunaan sumber daya alam","Meningkatkan konsumsi masyarakat"],a:1,e:"Konsep pembangunan berkelanjutan (sustainable development): memenuhi kebutuhan generasi sekarang tanpa mengurangi kemampuan generasi mendatang untuk memenuhi kebutuhan mereka."},
+{l:"SD",t:"Ekonomi",q:"Indonesia dikenal sebagai negara agraris karena ...",o:["Mayoritas penduduknya bekerja di sektor pertanian","Memiliki banyak pelabuhan","Mengandalkan sektor industri","Berada di jalur perdagangan internasional"],a:0,e:"Negara agraris adalah negara yang sebagian besar penduduknya bekerja di sektor pertanian dan perekonomiannya bergantung pada hasil pertanian. Meski mulai bergeser ke industri, pertanian masih dominan di Indonesia."},
+{l:"SD",t:"Ekonomi",q:"Laut Indonesia yang luas mendukung kegiatan ekonomi maritim seperti ...",o:["Pengeboran gas alam saja","Perdagangan dan perikanan laut","Perkebunan sawit","Industri tekstil"],a:1,e:"Ekonomi maritim meliputi: perikanan tangkap dan budidaya, transportasi laut, pariwisata bahari, eksplorasi minyak lepas pantai, dan perdagangan melalui jalur laut. Semua ini potensial bagi Indonesia."},
+
+// --- SD SEJARAH (7) ---
+{l:"SD",t:"Sejarah",q:"Salah satu bentuk perlawanan rakyat terhadap penjajah yang bersifat lokal dan spontan adalah ...",o:["Proklamasi Kemerdekaan","Perang Diponegoro","Konferensi Meja Bundar","Sumpah Pemuda"],a:1,e:"Perang Diponegoro (1825–1830) di Jawa Tengah adalah perlawanan bersenjata lokal yang spontan dipicu penghinaan Belanda. Berbeda dengan proklamasi yang merupakan perjuangan terencana secara nasional."},
+{l:"SD",t:"Sejarah",q:"Salah satu tokoh pergerakan nasional yang mendirikan Muhammadiyah adalah ...",o:["Haji Agus Salim","KH. Ahmad Dahlan","Soekarno","Hatta"],a:1,e:"KH. Ahmad Dahlan mendirikan Muhammadiyah pada 18 November 1912 di Yogyakarta. Muhammadiyah bergerak di bidang pendidikan, kesehatan, dan dakwah Islam untuk memajukan umat dan bangsa."},
+{l:"SD",t:"Sejarah",q:"Perlawanan Pangeran Diponegoro terjadi di daerah ...",o:["Aceh","Sumatera Barat","Jawa Tengah","Kalimantan"],a:2,e:"Perang Diponegoro atau Perang Jawa (1825–1830) berlangsung di wilayah Jawa Tengah dan sebagian Jawa Timur. Perang ini merupakan salah satu perang terbesar dan paling merugikan Belanda di Indonesia."},
+{l:"SD",t:"Sejarah",q:"Bukti kehidupan awal masyarakat Indonesia ditunjukkan oleh ...",o:["Candi Borobudur","Prasasti Yupa","Senjata logam dan lukisan gua","Istana kerajaan"],a:2,e:"Lukisan gua di Gua Leang-Leang (Sulawesi) dan senjata logam/batu adalah peninggalan prasejarah (sebelum ada tulisan). Borobudur dan Prasasti Yupa adalah peninggalan Hindu-Buddha, bukan prasejarah."},
+{l:"SD",t:"Sejarah",q:"Perlawanan rakyat Indonesia terhadap penjajah sering kali dipicu oleh ...",o:["Keinginan untuk bekerja sama dengan penjajah","Ketidakpuasan terhadap kebijakan penjajah yang merugikan","Rasa ingin tahu terhadap budaya asing","Keinginan untuk belajar dari penjajah"],a:1,e:"Berbagai kebijakan penjajah yang merugikan rakyat — seperti tanam paksa, kerja rodi, pajak tinggi, dan penghinaan — menyulut perlawanan di berbagai daerah di seluruh nusantara."},
+{l:"SD",t:"Sejarah",q:"Perang Padri dipimpin oleh ...",o:["Tuanku Imam Bonjol","Pangeran Antasari","Sultan Hasanuddin","Cut Nyak Dien"],a:0,e:"Perang Padri (1803–1837) di Sumatera Barat dipimpin Tuanku Imam Bonjol. Awalnya konflik internal antara kaum Padri (ulama) dan kaum Adat, lalu Belanda ikut campur mendukung kaum Adat."},
+{l:"SD",t:"Sejarah",q:"Awal pembentukan budaya masyarakat Indonesia salah satunya dipengaruhi oleh ...",o:["Kontak dengan bangsa lain melalui jalur perdagangan dan migrasi","Penemuan mesin modern","Penjajahan langsung dari negara maju","Hanya dari pengaruh daerah sekitar saja"],a:0,e:"Sejak ribuan tahun lalu, pedagang dari India, Arab, Tiongkok, dan kemudian Eropa berlayar ke Nusantara. Kontak dagang ini membawa pengaruh budaya, agama, bahasa, dan teknologi yang membentuk kebudayaan Indonesia."},
+
+// --- SMP GEOGRAFI (8) ---
+{l:"SMP",t:"Geografi",q:"Letak astronomis Indonesia adalah 6°LU–11°LS dan 95°BT–141°BT. Berdasarkan letak lintangnya, Indonesia beriklim tropis yang ditandai dengan ...",o:["Empat musim dalam setahun","Suhu rata-rata rendah sepanjang tahun","Curah hujan tinggi dan suhu panas sepanjang tahun","Salju di dataran tinggi setiap tahun"],a:2,e:"Wilayah antara 23,5°LU–23,5°LS adalah zona tropis. Matahari hampir selalu tegak lurus sehingga suhu tinggi (25–35°C) dan curah hujan melimpah. Indonesia hanya mengenal dua musim: hujan dan kemarau."},
+{l:"SMP",t:"Geografi",q:"Indonesia terletak di Ring of Fire (Cincin Api Pasifik). Kondisi ini menyebabkan Indonesia ...",o:["Bebas dari bencana alam","Rawan gempa bumi, tsunami, dan letusan gunung berapi","Memiliki banyak danau besar","Tidak memiliki gunung berapi aktif"],a:1,e:"Ring of Fire adalah zona pertemuan lempeng tektonik di sekitar Samudra Pasifik. Indonesia memiliki sekitar 127 gunung berapi aktif dan sering mengalami gempa bumi karena dilintasi tiga lempeng tektonik."},
+{l:"SMP",t:"Geografi",q:"Fenomena El Nino menyebabkan kekeringan di Indonesia karena ...",o:["Suhu laut Pasifik meningkat sehingga massa uap air bergerak menjauhi Indonesia","Angin muson barat bertiup lebih kencang dari biasanya","Gunung-gunung berapi di Indonesia meletus bersamaan","Rotasi bumi melambat secara signifikan"],a:0,e:"El Niño = suhu permukaan laut Pasifik tengah-timur lebih hangat dari normal → massa uap air tertahan di sana → Indonesia kekurangan hujan → kekeringan, kebakaran hutan, dan gagal panen."},
+{l:"SMP",t:"Geografi",q:"Peta topografi menggunakan garis kontur untuk menggambarkan bentuk muka bumi. Jika garis kontur pada peta sangat rapat, maka wilayah tersebut memiliki ...",o:["Lereng yang landai dan datar","Lereng yang curam dan terjal","Dataran yang sangat luas","Pantai yang panjang dan landai"],a:1,e:"Garis kontur = garis yang menghubungkan titik-titik dengan ketinggian sama. Kontur rapat = perubahan ketinggian besar dalam jarak kecil = lereng curam. Kontur renggang = lereng landai/datar."},
+{l:"SMP",t:"Geografi",q:"Kepadatan penduduk yang tinggi di Pulau Jawa dibandingkan pulau lain di Indonesia disebabkan oleh ...",o:["Pulau Jawa memiliki gunung berapi terbanyak","Tanah vulkanis subur, pusat pemerintahan, dan sejarah pemukiman panjang","Pulau Jawa paling jauh dari laut","Pulau Jawa tidak memiliki hutan lebat"],a:1,e:"Jawa padat karena: (1) tanah vulkanis sangat subur → pertanian maju; (2) pusat pemerintahan sejak kerajaan Hindu-Buddha hingga kini; (3) pusat industri dan pendidikan. 57% penduduk Indonesia tinggal di Jawa."},
+{l:"SMP",t:"Geografi",q:"Proses suksesi ekologis terjadi ketika ...",o:["Manusia membangun gedung di hutan","Ekosistem yang terganggu secara bertahap pulih dan berkembang menjadi ekosistem yang lebih kompleks","Hewan-hewan bermigrasi ke daerah lain","Sungai meluap dan menenggelamkan hutan"],a:1,e:"Suksesi ekologis = proses perubahan ekosistem secara bertahap menuju keseimbangan (klimaks). Contoh: lahan gundul akibat erupsi gunung berapi perlahan ditumbuhi rumput, semak, lalu hutan kembali."},
+{l:"SMP",t:"Geografi",q:"Skala 1:100.000 pada peta berarti ...",o:["1 cm di peta sama dengan 100 km di lapangan","1 cm di peta sama dengan 1 km di lapangan","1 cm di peta sama dengan 100.000 km","100 cm di peta sama dengan 1 km"],a:1,e:"Skala 1:100.000 artinya 1 satuan di peta = 100.000 satuan di lapangan. Jadi 1 cm di peta = 100.000 cm = 1.000 m = 1 km di lapangan. Makin besar angka penyebutnya, makin kecil skalanya."},
+{l:"SMP",t:"Geografi",q:"Dalam peta tematik persebaran tambang, simbol berbentuk lingkaran hitam biasanya menunjukkan ...",o:["Hutan","Sungai","Sumber daya batu bara","Pegunungan"],a:2,e:"Simbol pada peta tematik disepakati secara konvensional. Lingkaran hitam (●) umumnya mewakili batu bara. Simbol segitiga untuk gunung, garis biru untuk sungai, area hijau untuk hutan."},
+
+// --- SMP SOSIAL (7) ---
+{l:"SMP",t:"Sosial Budaya",q:"Menurut Soerjono Soekanto, syarat terjadinya interaksi sosial ada dua, yaitu ...",o:["Konflik dan persaingan","Kontak sosial dan komunikasi","Asimilasi dan akulturasi","Sosialisasi dan enkulturasi"],a:1,e:"Syarat interaksi sosial: (1) Kontak sosial = hubungan antara dua pihak atau lebih (bisa fisik atau via teknologi); (2) Komunikasi = penyampaian dan penerimaan pesan yang saling dipahami."},
+{l:"SMP",t:"Sosial Budaya",q:"Lembaga sosial terbentuk untuk memenuhi kebutuhan pokok manusia. Lembaga yang berfungsi mengatur reproduksi, sosialisasi awal, dan pemenuhan kebutuhan afeksi adalah ...",o:["Lembaga pendidikan","Lembaga agama","Lembaga keluarga","Lembaga ekonomi"],a:2,e:"Keluarga adalah lembaga sosial pertama dan paling fundamental. Fungsinya: reproduksi (melanjutkan keturunan), sosialisasi primer (mengajarkan nilai dasar), afeksi (kasih sayang), dan ekonomi dasar."},
+{l:"SMP",t:"Sosial Budaya",q:"Perbedaan antara diferensiasi sosial dan stratifikasi sosial adalah ...",o:["Diferensiasi bersifat vertikal, stratifikasi bersifat horizontal","Diferensiasi bersifat horizontal (tidak bertingkat), stratifikasi bersifat vertikal (bertingkat)","Keduanya sama-sama menunjukkan perbedaan tingkat kekayaan","Stratifikasi hanya berdasarkan keturunan"],a:1,e:"Diferensiasi sosial = perbedaan horizontal, tidak ada yang lebih tinggi/rendah (perbedaan suku, agama, gender). Stratifikasi sosial = perbedaan vertikal/bertingkat berdasarkan kekayaan, kekuasaan, atau kehormatan."},
+{l:"SMP",t:"Sosial Budaya",q:"Mobilitas sosial vertikal ke atas terjadi ketika seseorang ...",o:["Pindah dari satu kota ke kota lain","Berhasil meningkatkan status sosial-ekonominya","Berganti profesi ke pekerjaan yang setara","Mengikuti kebiasaan masyarakat baru"],a:1,e:"Mobilitas sosial vertikal naik = perpindahan status ke lapisan lebih tinggi. Contoh: anak petani miskin jadi dokter lewat pendidikan. Pendidikan adalah 'elevator sosial' paling efektif di masyarakat modern."},
+{l:"SMP",t:"Sosial Budaya",q:"Globalisasi menyebabkan terjadinya westernisasi di kalangan remaja Indonesia. Dampak negatif yang paling mengkhawatirkan adalah ...",o:["Meningkatnya kemampuan berbahasa asing","Menguatnya rasa cinta budaya lokal","Terkikisnya identitas budaya dan nilai-nilai lokal","Bertambahnya wawasan tentang budaya dunia"],a:2,e:"Westernisasi = adopsi gaya hidup Barat secara berlebihan tanpa filter. Dampak: remaja malu budaya sendiri, meniru gaya hidup konsumtif, dan meninggalkan nilai luhur bangsa. Perlu sikap selektif."},
+{l:"SMP",t:"Sosial Budaya",q:"Perdagangan antarpulau di Indonesia memiliki peran penting untuk ...",o:["Menyebabkan satu pulau menjadi kaya dan yang lain miskin","Pemerataan distribusi barang dan mengurangi kesenjangan antardaerah","Mengurangi jumlah produk lokal","Membatasi perpindahan penduduk"],a:1,e:"Setiap pulau punya keunggulan berbeda (beras dari Jawa, rempah dari Maluku, tambang dari Kalimantan). Perdagangan antarpulau mendistribusikan barang secara merata ke seluruh wilayah Indonesia."},
+{l:"SMP",t:"Sosial Budaya",q:"Dalam sosiologi, proses di mana nilai dan norma budaya diwariskan dari satu generasi ke generasi berikutnya disebut ...",o:["Akulturasi","Asimilasi","Enkulturasi","Difusi"],a:2,e:"Enkulturasi (pembudayaan) = proses seseorang mempelajari dan menyesuaikan diri dengan kebudayaan komunitasnya sejak lahir. Berbeda dengan akulturasi (perpaduan dua budaya berbeda yang bertemu)."},
+
+// --- SMP EKONOMI (8) ---
+{l:"SMP",t:"Ekonomi",q:"Dalam ilmu ekonomi, biaya peluang (opportunity cost) adalah ...",o:["Biaya produksi sebuah barang","Nilai alternatif terbaik yang dikorbankan saat membuat pilihan","Keuntungan yang diperoleh dari suatu usaha","Harga barang di pasaran"],a:1,e:"Biaya peluang = nilai dari pilihan terbaik yang tidak diambil. Contoh: punya Rp200.000 bisa beli buku atau baju. Jika beli buku, biaya peluangnya adalah kepuasan dari baju yang tidak jadi dibeli."},
+{l:"SMP",t:"Ekonomi",q:"Hukum permintaan menyatakan bahwa jika harga suatu barang naik (ceteris paribus), maka ...",o:["Permintaan barang tersebut akan naik","Permintaan barang tersebut akan turun","Penawaran barang tersebut akan turun","Harga barang lain ikut naik"],a:1,e:"Hukum permintaan: harga naik → permintaan turun; harga turun → permintaan naik. Hubungan berbanding terbalik ini terjadi karena konsumen beralih ke barang substitusi saat harga naik."},
+{l:"SMP",t:"Ekonomi",q:"Inflasi tinggi berdampak buruk bagi masyarakat berpenghasilan tetap karena ...",o:["Daya beli meningkat karena pendapatan tetap","Daya beli menurun karena harga naik tapi pendapatan tetap","Tabungan bertambah karena nilai uang stabil","Kehidupan menjadi lebih sejahtera"],a:1,e:"Inflasi = kenaikan harga umum. Jika gaji Rp4 juta/bulan tapi harga semua barang naik 20%, nilai riil gaji hanya setara Rp3,3 juta sebelum inflasi. Daya beli turun, kesejahteraan berkurang."},
+{l:"SMP",t:"Ekonomi",q:"Kegiatan ekonomi kreatif yang memanfaatkan potensi budaya lokal sebagai produk unggulan disebut ...",o:["Ekonomi konvensional","Ekonomi subsisten","Ekonomi kreatif berbasis budaya","Ekonomi barter"],a:2,e:"Ekonomi kreatif berbasis budaya memanfaatkan kreativitas dan kekayaan budaya lokal (batik, kerajinan, kuliner tradisional, seni pertunjukan) menjadi produk bernilai ekonomi tinggi yang bisa diekspor."},
+{l:"SMP",t:"Ekonomi",q:"Pajak yang dibayar warga negara digunakan pemerintah untuk ...",o:["Memperkaya pejabat negara","Membiayai pembangunan dan pelayanan publik","Membeli produk impor","Membayar gaji perusahaan swasta"],a:1,e:"Pajak adalah sumber utama pendapatan negara (APBN). Digunakan untuk: membangun infrastruktur (jalan, jembatan), membayar gaji PNS, membiayai pendidikan dan kesehatan, serta pelayanan publik lainnya."},
+{l:"SMP",t:"Ekonomi",q:"Faktor produksi modal dalam kegiatan ekonomi berupa ...",o:["Tenaga kerja manusia","Sumber daya alam","Uang, mesin, dan peralatan produksi","Keahlian manajer perusahaan"],a:2,e:"Faktor produksi ada 4: alam (tanah, air, mineral), tenaga kerja (manusia), modal (uang, mesin, gedung, peralatan), dan kewirausahaan (keahlian mengelola). Modal paling sering diidentikkan dengan mesin dan peralatan."},
+{l:"SMP",t:"Ekonomi",q:"Ketika pemerintah menaikkan tarif impor suatu barang, tujuan utamanya adalah ...",o:["Mendorong masyarakat membeli lebih banyak barang impor","Melindungi industri dalam negeri dari persaingan produk asing","Menurunkan pendapatan negara","Memperlambat pertumbuhan ekonomi"],a:1,e:"Tarif impor (bea masuk) yang tinggi membuat harga barang impor mahal, sehingga konsumen lebih memilih produk lokal. Ini adalah kebijakan proteksionis untuk melindungi industri dalam negeri."},
+{l:"SMP",t:"Ekonomi",q:"Pasar modal berfungsi sebagai tempat ...",o:["Menjual barang kebutuhan pokok","Transaksi jual beli surat berharga seperti saham dan obligasi","Pertukaran mata uang asing","Pelelangan barang antik"],a:1,e:"Pasar modal (bursa efek) mempertemukan perusahaan yang butuh dana dengan investor yang punya dana. Perusahaan menjual saham/obligasi; investor membeli dengan harapan mendapat keuntungan (dividen/bunga)."},
+
+// --- SMP SEJARAH (7) ---
+{l:"SMP",t:"Sejarah",q:"Sistem tanam paksa (cultuurstelsel) yang diterapkan Belanda pada 1830 mengharuskan petani Indonesia ...",o:["Menjual tanah kepada Belanda","Menyerahkan 1/5 tanahnya untuk tanaman ekspor atau kerja paksa 66 hari/tahun","Membayar pajak dalam bentuk emas","Bekerja di pabrik-pabrik Belanda"],a:1,e:"Cultuurstelsel (Van den Bosch, 1830): petani wajib menyerahkan 1/5 lahan untuk tanaman ekspor (kopi, teh, nila) ATAU kerja paksa 66 hari/tahun. Hasilnya: Belanda untung besar, rakyat Indonesia menderita kelaparan."},
+{l:"SMP",t:"Sejarah",q:"Organisasi Budi Utomo (1908) berbeda dengan perlawanan-perlawanan sebelumnya karena ...",o:["Menggunakan senjata modern","Bersifat nasional dan menggunakan cara-cara modern seperti organisasi dan pendidikan","Hanya melibatkan satu suku bangsa","Mendapat dukungan penuh dari pemerintah Belanda"],a:1,e:"Perlawanan sebelumnya: lokal, kedaerahan, bersenjata. Budi Utomo: bersifat nasional, menggunakan pendidikan dan organisasi sebagai alat perjuangan. Inilah model baru pergerakan — menandai era kebangkitan nasional."},
+{l:"SMP",t:"Sejarah",q:"Perang Diponegoro (1825–1830) berlangsung sangat lama dan merugikan Belanda. Strategi Belanda untuk mengakhiri perang adalah ...",o:["Menyerah kepada Pangeran Diponegoro","Menggunakan sistem benteng stelsel untuk mempersempit ruang gerak pasukan Diponegoro","Mengajak Pangeran Diponegoro bergabung dengan Belanda","Menarik semua pasukan dari Jawa"],a:1,e:"Benteng stelsel (Jenderal De Kock, 1827): membangun jaringan benteng-benteng kecil yang saling mendukung untuk mempersempit ruang gerak pasukan Diponegoro. Strategi ini berhasil memenangkan perang bagi Belanda."},
+{l:"SMP",t:"Sejarah",q:"Kongres Pemuda II pada 1928 menghasilkan Sumpah Pemuda. Latar belakang utama penyelenggaraan kongres ini adalah ...",o:["Keinginan pemuda untuk bersatu melawan penjajah dengan satu identitas nasional","Perintah dari pemerintah Belanda","Keinginan untuk menyebarkan satu agama","Kepentingan ekonomi para pemuda"],a:0,e:"Kongres Pemuda II lahir dari kesadaran bahwa perlawanan kedaerahan selalu gagal. Pemuda dari berbagai daerah sepakat: hanya dengan persatuan nasional (satu tanah air, bangsa, bahasa) Indonesia bisa merdeka."},
+{l:"SMP",t:"Sejarah",q:"Proklamasi Kemerdekaan Indonesia pada 17 Agustus 1945 terjadi dalam konteks ...",o:["Kekalahan Jepang dalam Perang Dunia II","Kemenangan Belanda dalam perang","Kesepakatan damai antara Indonesia dan Belanda","Bantuan militer dari Amerika Serikat"],a:0,e:"Jepang menyerah kepada Sekutu pada 15 Agustus 1945 setelah bom atom Hiroshima-Nagasaki. Kekosongan kekuasaan ini dimanfaatkan para pemuda untuk mendesak Soekarno-Hatta memproklamasikan kemerdekaan."},
+{l:"SMP",t:"Sejarah",q:"Politik Etis yang diusulkan Van Deventer (1901) mencakup tiga program, yaitu ...",o:["Ekspansi, eksploitasi, dan ekspor","Irigasi, emigrasi, dan edukasi","Produksi, distribusi, dan konsumsi","Militer, ekonomi, dan budaya"],a:1,e:"Politik Etis (Trias Van Deventer): (1) Irigasi = pengairan pertanian; (2) Emigrasi = perpindahan penduduk dari Jawa yang padat; (3) Edukasi = pendidikan bagi pribumi. Ironinya, edukasi justru melahirkan kaum terpelajar yang memimpin pergerakan nasional."},
+{l:"SMP",t:"Sejarah",q:"Perjanjian Renville (1948) sangat merugikan Indonesia karena ...",o:["Indonesia harus membayar utang perang kepada Belanda","Wilayah RI menjadi sangat sempit dan Belanda mengakui kedaulatan RI","Batas wilayah RI dipersempit berdasarkan garis Van Mook sehingga Belanda menguasai daerah yang sudah direbut","Indonesia harus menyerahkan Papua kepada Belanda"],a:2,e:"Perjanjian Renville (17 Jan 1948) menetapkan garis demarkasi Van Mook. RI harus mengakui wilayah yang sudah dikuasai Belanda dalam Agresi Militer I, sehingga wilayah RI menyempit drastis."},
+];
+
+// ================================================================
+// PAKET B — 30 soal SD + 30 soal SMP (soal #61–120, unik berbeda)
+// ================================================================
+const PAKET_B = [
+// --- SD GEOGRAFI (8) ---
+{l:"SD",t:"Geografi",q:"Seorang siswa ingin mengetahui penyebab banjir di desanya menggunakan metode ilmiah. Langkah awal yang seharusnya ia lakukan adalah ...",o:["Mencari kesimpulan sementara","Mengumpulkan data dari internet","Menyusun pertanyaan penelitian","Menyebarkan kuesioner ke warga"],a:2,e:"Langkah pertama metode ilmiah adalah merumuskan masalah: apa yang ingin diteliti? Baru setelah itu membuat hipotesis, mengumpulkan data, melakukan eksperimen, dan menarik kesimpulan."},
+{l:"SD",t:"Geografi",q:"Dalam mengamati perubahan musim, seorang peneliti mencatat suhu dan curah hujan harian selama 6 bulan. Kegiatan ini termasuk tahap ...",o:["Eksperimen","Observasi","Evaluasi","Hipotesis"],a:1,e:"Observasi ilmiah adalah pengamatan dan pencatatan data secara sistematis dan terukur. Berbeda dengan eksperimen yang sengaja mengubah variabel untuk melihat pengaruhnya."},
+{l:"SD",t:"Geografi",q:"Jika hasil pengamatan berbeda dengan hipotesis yang dibuat, langkah ilmiah yang harus dilakukan adalah ...",o:["Mengabaikan hasil pengamatan","Memperbaiki hipotesis atau mengulang pengamatan","Mengubah data supaya sesuai hipotesis","Menyerah dan menghentikan penelitian"],a:1,e:"Data empiris lebih kuat dari teori/hipotesis. Jika tidak sesuai, hipotesis harus direvisi atau percobaan diulang dengan metode lebih baik. Tidak boleh memanipulasi data demi hasil yang diinginkan."},
+{l:"SD",t:"Geografi",q:"Dalam penelitian ilmiah, data yang dikumpulkan harus ...",o:["Jujur, tepat, dan dapat dipertanggungjawabkan","Sesuai keinginan peneliti meskipun tidak benar","Diubah agar sesuai dengan teori yang ada","Tidak perlu dicatat dengan rapi"],a:0,e:"Integritas data adalah fondasi ilmu pengetahuan. Data harus valid (mengukur yang seharusnya), reliabel (konsisten), dan dapat dipertanggungjawabkan agar kesimpulan bisa dipercaya dan diulang orang lain."},
+{l:"SD",t:"Geografi",q:"Rino mencatat suhu udara di pagi, siang, dan malam selama satu minggu untuk melihat pola perubahan cuaca. Ia sedang melakukan ...",o:["Eksperimen","Penelitian sosial","Observasi ilmiah","Simulasi"],a:2,e:"Mencatat variabel (suhu) secara berkala tanpa mengubah kondisi lingkungan adalah observasi ilmiah. Tujuannya menemukan pola alami. Berbeda dengan eksperimen yang mengubah variabel bebas."},
+{l:"SD",t:"Geografi",q:"Jika seorang peneliti ingin membuktikan apakah jenis tanah mempengaruhi pertumbuhan tanaman, maka variabel yang harus diubah adalah ...",o:["Jenis pupuk","Jenis tanaman","Jenis tanah","Lama penyiraman"],a:2,e:"Variabel bebas = yang sengaja diubah peneliti. Variabel terikat = yang diamati hasilnya (pertumbuhan tanaman). Variabel kontrol = yang dibuat sama (pupuk, tanaman, penyiraman). Di sini variabel bebasnya adalah jenis tanah."},
+{l:"SD",t:"Geografi",q:"Salah satu tujuan penting dari metode ilmiah adalah ...",o:["Menghindari kerja kelompok","Menebak hasil secara acak","Menjelaskan gejala secara logis dan sistematis","Mengulang peristiwa sosial"],a:2,e:"Metode ilmiah bertujuan menghasilkan pengetahuan yang objektif, logis, sistematis, dan dapat diuji ulang oleh siapapun. Inilah yang membedakan ilmu pengetahuan dari sekadar opini atau kepercayaan."},
+{l:"SD",t:"Geografi",q:"Untuk meneliti kebiasaan masyarakat menggunakan air bersih, cara pengumpulan data yang paling tepat adalah ...",o:["Membaca buku tentang air bersih saja","Melakukan wawancara langsung dengan warga setempat","Membuat kesimpulan tanpa data","Menebak perilaku warga tanpa bertanya"],a:1,e:"Data primer langsung dari sumber (wawancara, survei) lebih akurat untuk meneliti kebiasaan/perilaku masyarakat. Data sekunder (buku) cocok untuk mendukung teori, bukan untuk menggambarkan kondisi spesifik suatu daerah."},
+
+// --- SD SOSIAL (6) ---
+{l:"SD",t:"Sosial Budaya",q:"Proses yang terjadi ketika dua individu saling berbicara dan saling memengaruhi disebut ...",o:["Konflik sosial","Komunikasi dua arah","Interaksi sosial","Kompetisi sosial"],a:2,e:"Interaksi sosial adalah hubungan timbal balik antara individu/kelompok yang saling memengaruhi. Dua orang yang berbicara dan saling merespons adalah bentuk paling dasar dari interaksi sosial."},
+{l:"SD",t:"Sosial Budaya",q:"Ketika seorang siswa baru datang dari daerah lain, teman-teman di kelas menyambutnya dengan ramah. Hal ini merupakan contoh ...",o:["Konflik sosial antarindividu","Persaingan sosial yang sehat","Asimilasi budaya luar","Interaksi sosial positif"],a:3,e:"Menyambut dengan ramah adalah bentuk interaksi sosial positif yang mencerminkan nilai toleransi dan keramahan. Ini berbeda dengan asimilasi (penyesuaian budaya) atau konflik (pertentangan kepentingan)."},
+{l:"SD",t:"Sosial Budaya",q:"Budaya lokal bisa tetap lestari di tengah globalisasi jika ...",o:["Dilarang untuk dipelajari","Dipertunjukkan di luar negeri saja","Diajarkan dan dibanggakan sejak kecil","Digantikan dengan budaya asing"],a:2,e:"Pelestarian budaya dimulai dari generasi muda. Jika anak-anak diajarkan untuk mencintai dan bangga dengan budaya lokal sejak dini, maka budaya tersebut akan terus hidup meski globalisasi mengalir deras."},
+{l:"SD",t:"Sosial Budaya",q:"Menggunakan produk dalam negeri dan mencintai budaya lokal adalah contoh sikap ...",o:["Menutup diri terhadap perkembangan dunia","Antiglobalisasi secara total","Selektif terhadap dampak globalisasi","Menolak perubahan sosial"],a:2,e:"Sikap selektif terhadap globalisasi = menerima hal-hal positif (teknologi, ilmu pengetahuan) sambil menolak hal negatif (konsumtif, melupakan budaya lokal). Ini adalah sikap yang paling bijaksana."},
+{l:"SD",t:"Sosial Budaya",q:"Di Indonesia terdapat beragam pakaian adat yang dikenakan sesuai dengan daerah masing-masing. Kondisi ini menunjukkan bahwa ...",o:["Pakaian adat di Indonesia seragam","Setiap daerah memiliki sistem pakaian yang sama","Keragaman budaya menjadi hambatan bersatu","Indonesia kaya akan budaya yang beragam"],a:3,e:"Keberagaman pakaian adat (kebaya Jawa, baju kurung Melayu, koteka Papua, ulos Batak, dll.) adalah bukti kekayaan budaya Indonesia. Semboyan Bhinneka Tunggal Ika: berbeda-beda tetapi tetap satu."},
+{l:"SD",t:"Sosial Budaya",q:"Banyak anak-anak di desa menggunakan internet untuk belajar dan bermain. Hal ini merupakan pengaruh globalisasi dalam bidang ...",o:["Pertanian","Budaya lokal","Teknologi informasi","Kebijakan ekonomi"],a:2,e:"Internet adalah produk revolusi teknologi informasi yang dibawa globalisasi. Akses internet di pedesaan menunjukkan bagaimana globalisasi meratakan akses teknologi, mengubah cara belajar dan bermain anak."},
+
+// --- SD EKONOMI (9) ---
+{l:"SD",t:"Ekonomi",q:"Uang berfungsi sebagai satuan hitung, artinya ...",o:["Digunakan hanya untuk menabung","Digunakan untuk menilai dan membandingkan harga barang","Digunakan sebagai simbol kekuasaan","Hanya berlaku di satu wilayah"],a:1,e:"Fungsi uang: (1) alat tukar, (2) satuan hitung/nilai (untuk mengukur dan membandingkan harga), (3) penyimpan nilai. Sebagai satuan hitung, uang memudahkan kita menentukan 'berapa harga' suatu barang."},
+{l:"SD",t:"Ekonomi",q:"Uang sebagai alat tukar sangat membantu kegiatan ekonomi karena ...",o:["Memudahkan menabung di bank saja","Menghilangkan kebutuhan untuk mencari barang","Mempermudah pertukaran barang dan jasa secara cepat dan praktis","Membuat orang menjadi kaya tanpa bekerja"],a:2,e:"Fungsi utama uang sebagai alat tukar: menggantikan sistem barter yang rumit. Dengan uang, transaksi jual-beli bisa terjadi kapanpun dengan siapapun tanpa harus saling membutuhkan barang masing-masing."},
+{l:"SD",t:"Ekonomi",q:"Jika Indonesia melakukan impor barang elektronik dari negara lain, hal ini berarti ...",o:["Indonesia tidak mampu memproduksi barang elektronik sama sekali","Indonesia membutuhkan barang tersebut untuk memenuhi kebutuhan dalam negeri","Indonesia tidak mempunyai pelaku ekonomi","Indonesia hanya bisa mengekspor barang mentah"],a:1,e:"Impor tidak selalu berarti tidak mampu produksi. Bisa karena: (1) produk impor lebih murah/berkualitas, (2) memenuhi kebutuhan yang belum bisa dipenuhi produksi dalam negeri, atau (3) diversifikasi pilihan konsumen."},
+{l:"SD",t:"Ekonomi",q:"Nilai guna suatu barang akan meningkat jika ...",o:["Barang tersebut disimpan dalam waktu lama","Barang tersebut digunakan sesuai fungsinya","Barang tersebut dibuat kembali","Barang tersebut diproduksi massal"],a:1,e:"Nilai guna maksimal terjadi ketika barang digunakan sesuai fungsi dan kebutuhan. Pensil berguna saat digunakan untuk menulis; nasi berguna saat dimakan saat lapar. Konteks dan waktu penggunaan sangat menentukan."},
+{l:"SD",t:"Ekonomi",q:"Masalah ekonomi yang dialami masyarakat ketika mendapatkan bahan pangan dengan harga naik terus adalah ...",o:["Kelangkaan sumber daya","Inflasi yang tinggi","Pertumbuhan ekonomi lambat","Kelebihan produksi"],a:1,e:"Inflasi = kenaikan harga secara umum dan terus-menerus. Saat harga pangan naik terus tapi pendapatan tetap, daya beli masyarakat turun. Ini adalah dampak inflasi yang paling dirasakan masyarakat bawah."},
+{l:"SMP",t:"Ekonomi",q:"Perusahaan menggunakan sumber daya alam secara bertanggung jawab artinya ...",o:["Menggunakan tanpa batas demi keuntungan","Menjaga kelestarian alam sambil tetap berproduksi","Hanya memproduksi barang mewah","Mengabaikan dampak lingkungan demi efisiensi"],a:1,e:"Prinsip CSR (Corporate Social Responsibility) dan ekonomi hijau: perusahaan harus mempertimbangkan dampak lingkungan dalam proses produksi. Keuntungan jangka panjang hanya bisa dicapai jika alam terjaga."},
+{l:"SMP",t:"Ekonomi",q:"Salah satu ciri negara agraris adalah ...",o:["Ekonomi berbasis tambang","Penduduk banyak bekerja di sektor pertanian","Tidak memiliki laut","Mengimpor semua hasil pangan"],a:1,e:"Negara agraris dicirikan: sebagian besar penduduk bekerja di pertanian, ekonomi bergantung pada hasil pertanian, lahan pertanian luas. Indonesia mulai bertransisi dari agraris ke industri tapi pertanian masih sangat penting."},
+{l:"SMP",t:"Ekonomi",q:"Perdagangan internasional memberikan manfaat bagi negara karena ...",o:["Mengurangi kebutuhan produksi dalam negeri","Memungkinkan negara mendapatkan barang yang tidak bisa diproduksi sendiri","Menghilangkan persaingan antarnegara","Membuat semua negara bergantung satu sama lain secara negatif"],a:1,e:"Teori keunggulan komparatif (Ricardo): setiap negara sebaiknya memproduksi barang yang paling efisien diproduksinya, lalu memperdagangkan sisanya. Dengan begitu semua negara untung dari spesialisasi."},
+{l:"SMP",t:"Ekonomi",q:"Salah satu dampak negatif perdagangan bebas bagi Indonesia adalah ...",o:["Meningkatnya ekspor produk lokal","Masuknya produk asing berkualitas tinggi dengan harga murah yang mengancam industri lokal","Berkurangnya cadangan devisa","Meningkatnya pengangguran di luar negeri"],a:1,e:"Perdagangan bebas membuka pasar untuk produk impor. Jika produk impor lebih murah dan berkualitas, konsumen akan memilihnya. Industri lokal yang tidak kompetitif bisa gulung tikar, menyebabkan PHK massal."},
+
+// --- SD SEJARAH (7) ---
+{l:"SD",t:"Sejarah",q:"Kerajaan Hindu tertua di Indonesia adalah ...",o:["Majapahit","Tarumanegara","Kutai","Sriwijaya"],a:2,e:"Kerajaan Kutai di Kalimantan Timur (abad ke-4 M) adalah kerajaan Hindu tertua di Indonesia. Buktinya adalah 7 buah prasasti Yupa yang ditemukan di sana, berisi tentang raja Mulawarman."},
+{l:"SD",t:"Sejarah",q:"Pengaruh agama Buddha dalam kehidupan masyarakat Indonesia di bidang pembangunan terlihat dari ...",o:["Peninggalan budaya berupa Candi Borobudur","Sistem kasta dalam masyarakat","Penggunaan aksara Pallawa","Peninggalan prasasti Yupa"],a:0,e:"Candi Borobudur di Magelang (Jawa Tengah) adalah candi Buddha terbesar di dunia, dibangun pada masa Dinasti Syailendra sekitar abad ke-8–9 M. Ini adalah bukti agung peradaban Buddha di Indonesia."},
+{l:"SD",t:"Sejarah",q:"Masuknya Islam ke Indonesia dipengaruhi oleh ...",o:["Penjajahan bangsa Eropa","Perdagangan dengan bangsa Arab dan India","Penaklukan kerajaan Hindu","Penyebaran oleh bangsa Tiongkok"],a:1,e:"Islam masuk ke Indonesia terutama melalui jalur perdagangan. Para pedagang Arab, Gujarat (India), dan Persia yang singgah di pelabuhan-pelabuhan nusantara secara bertahap menyebarkan Islam kepada masyarakat lokal."},
+{l:"SD",t:"Sejarah",q:"Kolonialisme memiliki makna sebagai ...",o:["Pengaruh budaya asing dalam kehidupan masyarakat","Penguasaan suatu wilayah oleh bangsa asing untuk kepentingan ekonomi","Penyebaran agama oleh bangsa asing","Kerja sama antara dua negara dalam bidang ekonomi"],a:1,e:"Kolonialisme = penguasaan wilayah lain untuk dieksploitasi sumber dayanya demi kepentingan bangsa penjajah. Berbeda dengan imperialisme yang lebih luas (menguasai politik dan ekonomi tanpa selalu menjajah fisik)."},
+{l:"SD",t:"Sejarah",q:"Imperialisme bertujuan untuk ...",o:["Menyebarkan agama ke wilayah lain","Menguasai wilayah lain untuk kepentingan politik dan ekonomi","Membantu negara lain dalam pembangunan","Menjalin hubungan diplomatik dengan negara lain"],a:1,e:"Imperialisme = ekspansi kekuasaan suatu negara atas negara lain melalui kekuatan militer, ekonomi, atau politik. Tujuan utamanya adalah menguasai sumber daya, pasar, dan jalur perdagangan negara yang dikuasai."},
+{l:"SD",t:"Sejarah",q:"Salah satu dampak positif dari penjajahan adalah ...",o:["Penderitaan rakyat","Pengenalan teknologi dan pendidikan modern","Eksploitasi sumber daya alam","Penindasan budaya lokal"],a:1,e:"Di balik penderitaan, penjajahan secara tidak sengaja memperkenalkan sistem pendidikan modern, teknologi baru, infrastruktur (jalan, kereta api). Kaum terpelajar hasil pendidikan Belanda justru memimpin pergerakan kemerdekaan."},
+{l:"SD",t:"Sejarah",q:"Tujuan utama penjajah Belanda datang ke Indonesia adalah ...",o:["Menyebarkan agama","Mencari rempah-rempah dan keuntungan ekonomi","Menjalin persahabatan","Membangun infrastruktur"],a:1,e:"VOC (Vereenigde Oost-Indische Compagnie / Kongsi Dagang Hindia Timur Belanda) didirikan 1602 murni untuk mencari keuntungan perdagangan rempah-rempah. Motif ekonomi adalah pendorong utama kolonialisme Belanda."},
+
+// --- SMP GEOGRAFI (8) ---
+{l:"SMP",t:"Geografi",q:"Proses pembentukan kepulauan Indonesia berkaitan erat dengan pertemuan tiga lempeng tektonik, yaitu ...",o:["Lempeng Afrika, Asia, dan Australia","Lempeng Eurasia, Indo-Australia, dan Pasifik","Lempeng Amerika, Eurasia, dan Afrika","Lempeng Pasifik, Amerika, dan Antartika"],a:1,e:"Indonesia berada di pertemuan lempeng Eurasia (dari utara), Indo-Australia (dari selatan), dan Pasifik (dari timur). Tumbukan lempeng ini membentuk busur kepulauan Indonesia dan menjadikannya rawan bencana geologi."},
+{l:"SMP",t:"Geografi",q:"Fenomena La Nina menyebabkan curah hujan di Indonesia meningkat drastis. Hal ini paling berpotensi menimbulkan ...",o:["Kekeringan panjang di semua wilayah","Banjir dan tanah longsor di berbagai daerah","Angin topan di seluruh kepulauan","Kenaikan suhu ekstrem"],a:1,e:"La Niña = suhu permukaan laut Pasifik lebih dingin → massa uap air bergerak ke Asia-Australia → curah hujan di Indonesia meningkat drastis → risiko banjir, tanah longsor, dan longsor meningkat."},
+{l:"SMP",t:"Geografi",q:"Peta yang menggambarkan persebaran penduduk, hasil pertanian, atau curah hujan disebut peta ...",o:["Topografi","Tematik","Korografi","Planimetri"],a:1,e:"Peta tematik = peta yang menampilkan informasi khusus/tematik seperti persebaran penduduk, curah hujan, jenis tanah, atau hasil tambang. Berbeda dengan peta topografi yang fokus pada relief/kontur tanah."},
+{l:"SMP",t:"Geografi",q:"Dinamika penduduk Indonesia dipengaruhi oleh tiga faktor utama yaitu ...",o:["Urbanisasi, transmigrasi, dan emigrasi","Kelahiran, kematian, dan migrasi","Pendidikan, kesehatan, dan ekonomi","Pertanian, industri, dan jasa"],a:1,e:"Pertumbuhan penduduk = (kelahiran - kematian) + (imigrasi - emigrasi). Tiga faktor demografis utama: natalitas (kelahiran), mortalitas (kematian), dan migrasi (perpindahan penduduk)."},
+{l:"SMP",t:"Geografi",q:"Urbanisasi yang besar-besaran dari desa ke kota dapat menyebabkan masalah di kota seperti ...",o:["Berkurangnya kepadatan penduduk kota","Meningkatnya lahan pertanian di kota","Kemacetan, permukiman kumuh, dan pengangguran","Meningkatnya produksi pertanian perkotaan"],a:2,e:"Urbanisasi masif tanpa diimbangi lapangan kerja dan infrastruktur yang cukup menyebabkan: kemacetan, permukiman kumuh (slum), kriminalitas, pengangguran, dan beban layanan publik yang berlebihan di kota."},
+{l:"SMP",t:"Geografi",q:"Sistem Informasi Geografis (SIG) adalah teknologi yang digunakan untuk ...",o:["Mengambil foto dari satelit saja","Mengumpulkan, menyimpan, menganalisis, dan menyajikan data spasial (keruangan)","Membuat peta tangan dengan skala besar","Menghitung jarak antardua kota"],a:1,e:"SIG (GIS) mengintegrasikan data spasial dari berbagai sumber (satelit, survei lapangan, foto udara) untuk analisis geografi. Digunakan untuk perencanaan kota, mitigasi bencana, pertanian presisi, dll."},
+{l:"SMP",t:"Geografi",q:"Lapisan atmosfer yang berfungsi sebagai pelindung bumi dari sinar ultraviolet adalah ...",o:["Troposfer","Stratosfer (lapisan ozon)","Mesosfer","Termosfer"],a:1,e:"Lapisan ozon berada di stratosfer (20–30 km dari permukaan bumi). Ozon (O₃) menyerap 97–99% radiasi UV berbahaya dari matahari. Kerusakan lapisan ozon akibat CFC meningkatkan risiko kanker kulit dan katarak."},
+{l:"SMP",t:"Geografi",q:"Seorang peneliti ingin memetakan perubahan wilayah hutan dalam 10 tahun. Cara yang paling efektif adalah ...",o:["Melakukan wawancara dengan penduduk","Menggunakan citra satelit dan membandingkan peta lama dan baru","Menebak berdasarkan cerita dari buku sejarah","Mengambil foto dengan kamera ponsel tanpa perencanaan"],a:1,e:"Citra satelit memungkinkan pemantauan perubahan tutupan lahan secara akurat dan menyeluruh. Membandingkan citra dari tahun berbeda (misal: Google Earth Time-lapse) adalah metode paling efektif dan objektif."},
+
+// --- SMP SOSIAL (7) ---
+{l:"SMP",t:"Sosial Budaya",q:"Dalam sosiologi, konflik sosial dapat membawa dampak positif berupa ...",o:["Kehancuran struktur sosial","Mendorong perubahan sosial dan pembaruan norma yang tidak lagi relevan","Hilangnya identitas kelompok","Meningkatnya kejahatan sosial"],a:1,e:"Konflik tidak selalu negatif. Menurut Lewis Coser, konflik bisa: (1) mendorong perubahan sosial yang dibutuhkan, (2) mempererat solidaritas kelompok, (3) menghasilkan norma baru yang lebih adil."},
+{l:"SMP",t:"Sosial Budaya",q:"Integrasi sosial yang berhasil dalam masyarakat multikultural ditandai dengan ...",o:["Dominasi satu kelompok atas kelompok lain","Hilangnya semua perbedaan budaya","Hidup berdampingan dengan saling menghormati perbedaan","Isolasi setiap kelompok budaya"],a:2,e:"Integrasi sosial bukan berarti semua harus sama — itu asimilasi paksa. Integrasi yang sehat: setiap kelompok mempertahankan identitasnya sambil hidup harmonis dalam satu sistem sosial berdasarkan toleransi dan saling menghormati."},
+{l:"SMP",t:"Sosial Budaya",q:"Perubahan sosial yang terjadi secara cepat dan menyeluruh dalam waktu singkat disebut ...",o:["Evolusi sosial","Reformasi bertahap","Revolusi sosial","Inovasi kecil"],a:2,e:"Revolusi sosial = perubahan cepat, mendasar, dan menyeluruh yang mengubah struktur masyarakat secara fundamental. Contoh: Revolusi Perancis, Revolusi Industri, Reformasi 1998 di Indonesia."},
+{l:"SMP",t:"Sosial Budaya",q:"Faktor penghambat perubahan sosial yang berasal dari dalam masyarakat sendiri adalah ...",o:["Invasi budaya asing","Bencana alam dari luar","Sikap tradisionalisme dan adat yang kaku","Kemajuan teknologi negara lain"],a:2,e:"Faktor internal penghambat perubahan sosial: (1) sikap tradisionalisme (terlalu mengagungkan masa lalu), (2) adat yang tidak fleksibel, (3) rasa takut akan perubahan, (4) kepentingan golongan yang diuntungkan status quo."},
+{l:"SMP",t:"Sosial Budaya",q:"Penyimpangan sosial yang dilakukan secara individu contohnya adalah ...",o:["Korupsi berjamaah","Tawuran pelajar antargeng","Pencurian yang dilakukan seorang diri","Demonstrasi massa yang anarkis"],a:2,e:"Penyimpangan sosial individu = dilakukan sendiri, bukan terorganisir. Pencurian sendiri adalah contohnya. Berbeda dengan penyimpangan kelompok (tawuran, korupsi berjamaah) yang melibatkan beberapa orang terorganisir."},
+{l:"SMP",t:"Sosial Budaya",q:"Norma yang memiliki sanksi paling tegas dan mengikat dalam masyarakat adalah ...",o:["Norma kesopanan","Norma kesusilaan","Norma agama","Norma hukum"],a:3,e:"Norma hukum memiliki sanksi formal dan tertulis (penjara, denda, hukuman mati) yang diberlakukan oleh negara. Norma lain (agama, kesusilaan, sopan santun) sanksinya lebih bersifat sosial atau moral."},
+{l:"SMP",t:"Sosial Budaya",q:"Teori yang menyatakan bahwa ketimpangan sosial terjadi karena adanya kelompok yang menguasai sumber daya dan mengeksploitasi kelompok lain adalah teori ...",o:["Fungsionalisme","Interaksionisme simbolik","Konflik (Marxisme)","Strukturalisme"],a:2,e:"Teori konflik (Karl Marx): masyarakat terbagi menjadi dua kelas — borjuis (pemilik modal) dan proletar (buruh). Ketimpangan terjadi karena borjuis mengeksploitasi proletar. Perjuangan kelas mendorong perubahan sosial."},
+
+// --- SMP SEJARAH (7) ---
+{l:"SMP",t:"Sejarah",q:"Perjanjian Renville (1948) sangat merugikan Indonesia karena ...",o:["Indonesia harus membayar utang perang","Batas wilayah RI dipersempit berdasarkan garis Van Mook sehingga Belanda menguasai daerah yang sudah direbut","Indonesia harus menyerahkan Papua","RI harus membubarkan TNI"],a:1,e:"Garis Van Mook dalam Perjanjian Renville membuat wilayah RI menyempit drastis — hanya Yogyakarta dan sekitarnya. Daerah yang sudah direbut Belanda dalam Agresi Militer I diakui sebagai milik Belanda."},
+{l:"SMP",t:"Sejarah",q:"Proklamasi Kemerdekaan Indonesia pada 17 Agustus 1945 terjadi dalam konteks ...",o:["Kekalahan Jepang dalam Perang Dunia II","Kemenangan Belanda dalam perang","Kesepakatan damai antara Indonesia dan Belanda","Bantuan militer dari Amerika Serikat"],a:0,e:"Jepang menyerah kepada Sekutu 15 Agustus 1945 setelah bom atom Hiroshima-Nagasaki. Kekosongan kekuasaan ini dimanfaatkan pemuda Indonesia untuk mendesak Soekarno-Hatta memproklamasikan kemerdekaan 2 hari kemudian."},
+{l:"SMP",t:"Sejarah",q:"Politik Etis yang diusulkan Van Deventer (1901) mencakup tiga program, yaitu ...",o:["Ekspansi, eksploitasi, dan ekspor","Irigasi, emigrasi, dan edukasi","Produksi, distribusi, dan konsumsi","Militer, ekonomi, dan budaya"],a:1,e:"Politik Etis: Irigasi (pengairan lahan pertanian), Emigrasi (pemerataan penduduk dari Jawa yang padat), Edukasi (sekolah untuk pribumi). Ironisnya, program edukasi melahirkan kaum terpelajar yang memimpin pergerakan nasional melawan Belanda."},
+{l:"SMP",t:"Sejarah",q:"Kongres Pemuda II pada 1928 dilatarbelakangi oleh ...",o:["Keinginan pemuda bersatu melawan penjajah dengan satu identitas nasional","Perintah dari pemerintah Belanda","Keinginan menyebarkan satu agama","Kepentingan ekonomi para pemuda"],a:0,e:"Pelajaran dari perlawanan kedaerahan yang selalu gagal membuat pemuda sadar: hanya persatuan nasional yang bisa mengalahkan penjajah. Sumpah Pemuda 1928 menegaskan identitas bersama sebagai fondasi perjuangan."},
+{l:"SMP",t:"Sejarah",q:"Latar belakang terjadinya Reformasi 1998 di Indonesia adalah ...",o:["Kemenangan partai oposisi dalam pemilu","Krisis ekonomi 1997–1998 yang menyebabkan kemerosotan kesejahteraan dan ketidakpercayaan pada pemerintah Orde Baru","Invasi militer dari negara asing","Bencana alam yang melanda seluruh Indonesia"],a:1,e:"Krisis moneter 1997 (rupiah jatuh drastis) + KKN (korupsi, kolusi, nepotisme) yang merajalela + pengangguran masif → demonstrasi mahasiswa besar-besaran → Soeharto mundur 21 Mei 1998 setelah 32 tahun berkuasa."},
+{l:"SMP",t:"Sejarah",q:"Salah satu faktor penting yang mendorong kemunduran kerajaan Majapahit adalah ...",o:["Serangan dari Tiongkok","Perang saudara (Perang Paregreg) yang melemahkan kekuatan kerajaan","Bencana alam letusan gunung berapi","Kurangnya hasil pertanian"],a:1,e:"Perang Paregreg (1405–1406) adalah perang saudara antara Wirabhumi dan Wikramawardhana yang menguras kekuatan dan persatuan Majapahit. Ditambah munculnya kerajaan Islam Demak, Majapahit akhirnya runtuh sekitar abad ke-15."},
+{l:"SMP",t:"Sejarah",q:"Peristiwa Rengasdengklok (16 Agustus 1945) terjadi karena ...",o:["Soekarno-Hatta ingin berlibur ke luar kota","Para pemuda menculik Soekarno-Hatta agar segera memproklamasikan kemerdekaan tanpa menunggu Jepang","Belanda menyerang Jakarta","Jepang meminta Soekarno-Hatta ke Rengasdengklok"],a:1,e:"Golongan pemuda (Chaerul Saleh, Wikana, Sukarni) 'menculik' Soekarno-Hatta ke Rengasdengklok agar jauh dari pengaruh Jepang dan segera memproklamasikan kemerdekaan atas nama bangsa Indonesia sendiri."},
+];
+
+const PAKETS = [
+  {name:"Simulasi Paket A",icon:"🅰️",desc:"60 soal unik — 30 SD + 30 SMP",color:"#7c3aed",data:PAKET_A},
+  {name:"Simulasi Paket B",icon:"🅱️",desc:"60 soal berbeda total dari Paket A",color:"#1a56db",data:PAKET_B},
+];
+
+function shuffle(arr){return[...arr].sort(()=>Math.random()-.5)}
+
+let curPaket=0,curQ=0,answers=[],questions=[];
+let timerInterval=null,timeLeft=0;
+let bestScores={};
+try{bestScores=JSON.parse(localStorage.getItem('osnBestV3')||'{}')}catch(e){}
+
+function renderMenu(){
+  const g=document.getElementById('paketGrid');
+  g.innerHTML=PAKETS.map((p,i)=>{
+    const best=bestScores[i];
+    const bHTML=best!==undefined?`<div class="best-score">⭐ Best: ${best}%</div>`:'';
+    return`<div class="paket-card" onclick="selectPaket(${i})">
+      <div class="icon">${p.icon}</div>
+      <div class="ptitle" style="color:${p.color}">${p.name}</div>
+      <div class="psub">${p.desc}</div>
+      <div class="pinfo">60 soal · 50 menit</div>
+      ${bHTML}
+    </div>`;
+  }).join('');
+}
+
+function selectPaket(idx){
+  curPaket=idx;
+  document.getElementById('rulesTitle').textContent=`📋 ${PAKETS[idx].name}`;
+  show('rulesScreen');
+}
+
+function startExam(){
+  questions=shuffle(PAKETS[curPaket].data);
+  answers=new Array(questions.length).fill(null);
+  curQ=0;timeLeft=50*60;
+  document.getElementById('examTitle').textContent=PAKETS[curPaket].name;
+  show('examScreen');
+  renderQNav();renderQ();startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);updateCd();
+  timerInterval=setInterval(()=>{timeLeft--;updateCd();if(timeLeft<=0){clearInterval(timerInterval);autoSubmit();}},1000);
+}
+
+function updateCd(){
+  const m=Math.floor(timeLeft/60).toString().padStart(2,'0');
+  const s=(timeLeft%60).toString().padStart(2,'0');
+  const el=document.getElementById('countdown');
+  el.textContent=`⏱ ${m}:${s}`;
+  el.className='countdown'+(timeLeft<=120?' warn':'');
+}
+
+function renderQNav(){
+  document.getElementById('qNav').innerHTML=questions.map((_,i)=>{
+    let c='q-nav-btn';
+    if(answers[i]!==null)c+=' answered';
+    if(i===curQ)c+=' current';
+    return`<button class="${c}" onclick="jumpTo(${i})">${i+1}</button>`;
+  }).join('');
+}
+
+function renderQ(){
+  const q=questions[curQ];
+  const total=questions.length;
+  const opts=['A','B','C','D'];
+  document.getElementById('examProgress').style.width=((curQ+1)/total*100)+'%';
+  const ac=answers.filter(a=>a!==null).length;
+  document.getElementById('answeredCount').innerHTML=`Terjawab: <span>${ac}</span> dari ${total} soal`;
+  const isLast=curQ===total-1;
+  document.getElementById('btnPrev').disabled=curQ===0;
+  document.getElementById('btnNext').style.display=isLast?'none':'';
+  document.getElementById('btnSubmit').style.display=isLast?'':'none';
+  const lvlBadge=q.l==='SMP'?`<span class="q-level level-smp">SMP</span>`:`<span class="q-level level-sd">SD</span>`;
+  const optHTML=q.o.map((o,i)=>`<div class="opt${answers[curQ]===i?' selected':''}" onclick="selAns(${i})"><span class="ol">${opts[i]}.</span><span>${o}</span></div>`).join('');
+  document.getElementById('qCard').innerHTML=`
+    <div class="q-num">Soal ${curQ+1} / ${total} ${lvlBadge} · <span style="color:#6b7280">${q.t}</span></div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">${optHTML}</div>`;
+  renderQNav();
+}
+
+function selAns(i){answers[curQ]=i;renderQ();}
+function jumpTo(i){curQ=i;renderQ();}
+function prevQ(){if(curQ>0){curQ--;renderQ();}}
+function nextQ(){if(curQ<questions.length-1){curQ++;renderQ();}}
+
+function confirmSubmit(){
+  const u=answers.filter(a=>a===null).length;
+  if(u>0&&!confirm(`Masih ada ${u} soal belum dijawab. Yakin mau submit sekarang?`))return;
+  submitExam();
+}
+function autoSubmit(){alert('⏰ Waktu habis! Jawaban otomatis dikumpulkan.');submitExam();}
+
+function submitExam(){
+  clearInterval(timerInterval);
+  let correct=0,wrong=0,skip=0;
+  const ts={};
+  questions.forEach((q,i)=>{
+    if(!ts[q.t])ts[q.t]={c:0,tot:0};
+    ts[q.t].tot++;
+    if(answers[i]===null)skip++;
+    else if(answers[i]===q.a){correct++;ts[q.t].c++;}
+    else wrong++;
+  });
+  const pct=Math.round(correct/questions.length*100);
+  if(bestScores[curPaket]===undefined||pct>bestScores[curPaket]){
+    bestScores[curPaket]=pct;
+    try{localStorage.setItem('osnBestV3',JSON.stringify(bestScores));}catch(e){}
+  }
+  const opts=['A','B','C','D'];
+  let emoji,grade,gradeCls,msg;
+  if(pct>=85){emoji='🏆';grade='Luar Biasa!';gradeCls='grade-a';msg='Kamu siap OSN! Pertahankan!';}
+  else if(pct>=75){emoji='🎉';grade='Bagus!';gradeCls='grade-b';msg='Di atas target! Tinggal poles!';}
+  else if(pct>=60){emoji='😊';grade='Cukup Baik';gradeCls='grade-c';msg='Pelajari lagi soal yang salah!';}
+  else{emoji='💪';grade='Ayo Semangat!';gradeCls='grade-d';msg='Ulangi lagi, kamu pasti bisa!';}
+  document.getElementById('rEmoji').textContent=emoji;
+  document.getElementById('rScore').textContent=pct+'%';
+  document.getElementById('rLabel').textContent=`${correct} dari ${questions.length} soal benar`;
+  document.getElementById('rGrade').className='result-grade '+gradeCls;
+  document.getElementById('rGrade').textContent=grade;
+  document.getElementById('rDetail').textContent=msg;
+  document.getElementById('rBenar').textContent=correct;
+  document.getElementById('rSalah').textContent=wrong;
+  document.getElementById('rKosong').textContent=skip;
+
+  let tbHTML='<div class="topic-breakdown"><h3>📊 Performa per Topik</h3>';
+  Object.entries(ts).forEach(([t,s])=>{
+    const p=Math.round(s.c/s.tot*100);
+    tbHTML+=`<div class="topic-row"><span class="topic-name">${t}</span><div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:${p}%"></div></div><span class="topic-pct">${p}%</span></div>`;
+  });
+  tbHTML+='</div>';
+  document.getElementById('topicBreakdown').innerHTML=tbHTML;
+
+  let rHTML='';
+  questions.forEach((q,i)=>{
+    const isRight=answers[i]===q.a,isSkip=answers[i]===null;
+    const cls=isSkip?'skip':isRight?'right':'wrong';
+    const badge=isSkip?'rb-skip':isRight?'rb-right':'rb-wrong';
+    const label=isSkip?'− Tidak dijawab':isRight?'✓ Benar':'✗ Salah';
+    const lvl=q.l==='SMP'?`<span style="background:#fce7f3;color:#9d174d;font-size:10px;font-weight:700;padding:1px 5px;border-radius:99px">SMP</span>`:`<span style="background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:700;padding:1px 5px;border-radius:99px">SD</span>`;
+    const youAns=answers[i]!==null?`<div class="ryou">Jawabanmu: ${opts[answers[i]]}. ${q.o[answers[i]]}</div>`:'';
+    rHTML+=`<div class="review-item ${cls}">
+      <span class="rbadge ${badge}">Soal ${i+1} · ${label}</span> ${lvl}
+      <div class="rq">${q.q}</div>
+      ${!isRight?youAns:''}
+      <div class="rans">✓ Jawaban benar: ${opts[q.a]}. ${q.o[q.a]}</div>
+      <div class="rexpl">💡 ${q.e}</div>
+    </div>`;
+  });
+  document.getElementById('reviewItems').innerHTML=rHTML;
+  document.getElementById('reviewSection').style.display='none';
+  show('resultScreen');
+}
+
+function toggleReview(){
+  const s=document.getElementById('reviewSection');
+  s.style.display=s.style.display==='none'?'block':'none';
+  if(s.style.display==='block')s.scrollIntoView({behavior:'smooth'});
+}
+function backToMenu(){clearInterval(timerInterval);renderMenu();show('menuScreen');}
+function show(id){
+  ['menuScreen','rulesScreen','examScreen','resultScreen'].forEach(s=>{
+    document.getElementById(s).style.display=s===id?'block':'none';
+  });
+}
+renderMenu();show('menuScreen');
+</script>
+</body>
+</html>
